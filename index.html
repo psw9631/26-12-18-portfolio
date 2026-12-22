@@ -3,13 +3,206 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfolio</title>
+
+    <title>박수완 | Portfolio</title>
 
     <link rel="stylesheet" href="css/style.css">
     <script src="js/main.js" defer></script>
 </head>
+
 <body>
-    <h1>포트폴리오 연결 테스트</h1>
-    <p id="message">JavaScript 연결 대기 중</p>
+    <!-- 헤더 및 네비게이션 -->
+    <header id="header">
+        <nav class="navbar container">
+            <a href="#hero" class="logo">PSW</a>
+
+            <ul class="nav-menu" id="nav-menu">
+                <li><a href="#hero">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#skills">Skills</a></li>
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+
+            <div class="nav-buttons">
+                <button type="button" id="theme-toggle"
+                        aria-label="다크 모드 전환">
+                    ☾
+                </button>
+
+                <button type="button" id="menu-toggle"
+                        aria-label="메뉴 열기"
+                        aria-controls="nav-menu"
+                        aria-expanded="false">
+                    ☰
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero 섹션 -->
+        <section id="hero" class="hero">
+            <div class="container hero-content">
+                <div class="hero-text">
+                    <h1>
+                        안녕하세요,<br>
+                        <span class="highlight">박수완</span>입니다.
+                    </h1>
+
+                    <p>AI와 소프트웨어 개발을 공부하고 있습니다.</p>
+
+                    <div class="hero-buttons">
+                        <a href="#projects" class="btn btn-primary">
+                            프로젝트 보기
+                        </a>
+                        <a href="#contact" class="btn btn-secondary">
+                            연락하기
+                        </a>
+                    </div>
+                </div>
+
+                <div class="hero-visual" aria-hidden="true"></div>
+            </div>
+        </section>
+
+        <!-- About 섹션 -->
+        <section id="about" class="section">
+            <div class="container">
+                <h2>About Me</h2>
+
+                <div class="about-content">
+                    <img
+                        src="https://github.com/psw9631.png"
+                        alt="박수완의 GitHub 프로필 이미지"
+                        class="profile-image"
+                        width="200"
+                        height="200"
+                    >
+
+                    <p>
+                        호서대학교 정보통신학과를 졸업하고
+                        현재 코디세이 AI 올인원 과정에
+                        참여하고 있습니다.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills 섹션 -->
+        <section id="skills" class="section">
+            <div class="container">
+                <h2>Skills</h2>
+
+                <ul class="skills-list">
+                    <li>Python</li>
+                    <li>HTML5</li>
+                    <li>CSS3</li>
+                    <li>JavaScript</li>
+                    <li>Git</li>
+                    <li>Linux</li>
+                    <li>Docker</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Projects 섹션 -->
+        <section id="projects" class="section">
+            <div class="container">
+                <h2>Projects</h2>
+
+                <div id="project-status" aria-live="polite"></div>
+
+                <div id="project-list" class="project-grid">
+                    <!-- GitHub API 프로젝트 카드가 추가될 영역 -->
+                </div>
+
+                <template id="project-template">
+                    <article class="project-card">
+                        <h3 class="project-name"></h3>
+                        <p class="project-description"></p>
+                        <span class="project-language"></span>
+                        <a class="project-link"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            GitHub 보기
+                        </a>
+                    </article>
+                </template>
+            </div>
+        </section>
+
+        <!-- Contact 섹션 -->
+        <section id="contact" class="section">
+            <div class="container">
+                <h2>Contact</h2>
+
+                <form id="contact-form" novalidate>
+                    <div class="form-group">
+                        <label for="name">이름</label>
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            placeholder="이름을 입력하세요"
+                            aria-describedby="name-error"
+                            required
+                        >
+                        <small id="name-error" class="error-message"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">이메일</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="이메일을 입력하세요"
+                            aria-describedby="email-error"
+                            required
+                        >
+                        <small id="email-error" class="error-message"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message">메시지</label>
+                        <textarea
+                            id="message"
+                            name="message"
+                            rows="5"
+                            placeholder="메시지를 입력하세요"
+                            aria-describedby="message-error"
+                            required
+                        ></textarea>
+                        <small id="message-error" class="error-message"></small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" disabled>
+                        보내기
+                    </button>
+
+                    <p id="form-status" aria-live="polite"></p>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- 푸터 -->
+    <footer>
+        <div class="container footer-content">
+            <p>&copy; 2026 박수완. All rights reserved.</p>
+
+            <a href="https://github.com/psw9631"
+               target="_blank"
+               rel="noopener noreferrer">
+                GitHub
+            </a>
+        </div>
+    </footer>
+
+    <!-- 맨 위로 이동 버튼 -->
+    <button type="button" id="scroll-top" aria-label="맨 위로 이동">
+        ↑
+    </button>
 </body>
 </html>
