@@ -453,15 +453,7 @@ button:disabled {
 
 /* 애니메이션 최소화 설정 대응 */
 
-@media (prefers-reduced-motion: reduce) {
-    .hero-light {
-        animation: none;
-    }
 
-    html {
-        scroll-behavior: auto;
-    }
-}
 
 /* ==============================
    10. Hero 반응형 디자인
@@ -1043,5 +1035,94 @@ footer {
         bottom: var(--spacing-xl);
         width: 52px;
         height: 52px;
+    }
+}
+
+/* ==============================
+   17. 스크롤 등장 애니메이션
+============================== */
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        translate: 0 30px;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .reveal {
+        animation: fadeInUp 0.7s ease-out;
+    }
+}
+
+
+/* ==============================
+   18. 키보드 접근성
+============================== */
+
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 4px;
+}
+
+/* 네비게이션 키보드 선택 효과 */
+
+.nav-menu a:focus-visible {
+    color: var(--color-primary);
+}
+
+.nav-menu a:focus-visible::after {
+    transform: scaleX(1);
+}
+
+/* 프로젝트 카드 키보드 선택 효과 */
+
+.project-card:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-md);
+}
+
+
+/* ==============================
+   19. 텍스트 선택 효과
+============================== */
+
+::selection {
+    background-color: var(--color-primary);
+    color: var(--color-button-text);
+}
+
+/* ==============================
+   20. 애니메이션 감소 설정
+============================== */
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --transition: 0s;
+    }
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    .hero-light {
+        animation: none;
+    }
+
+    .btn:hover:not(:disabled),
+    .profile-image:hover,
+    .skill-card:hover,
+    .skill-card:hover i,
+    .project-card:hover,
+    .project-link:hover,
+    .retry-button:hover,
+    #scroll-top.visible:hover {
+        transform: none;
     }
 }
