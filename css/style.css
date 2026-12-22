@@ -792,3 +792,256 @@ button:disabled {
     background-color: var(--color-primary-hover);
     transform: translateY(-3px);
 }
+
+/* ==============================
+   14. Contact 섹션
+============================== */
+
+#contact {
+    --color-error: #dc2626;
+    --color-success: #15803d;
+
+    background-color: var(--color-bg);
+    transition: background-color var(--transition);
+}
+
+[data-theme="dark"] #contact {
+    --color-error: #f87171;
+    --color-success: #4ade80;
+}
+
+/* 문의 폼 */
+
+#contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+/* 입력 필드 그룹 */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+/* 입력 필드 제목 */
+
+.form-group label {
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+/* 입력창 공통 디자인 */
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: var(--spacing-md);
+    background-color: var(--color-bg-secondary);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-base);
+    transition:
+        border-color var(--transition),
+        background-color var(--transition),
+        box-shadow var(--transition);
+}
+
+/* 입력창 안내 문구 */
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: var(--color-text-secondary);
+}
+
+/* 입력창 선택 효과 */
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-color: var(--color-primary);
+    background-color: var(--color-bg);
+    box-shadow: var(--shadow-sm);
+}
+
+/* 메시지 입력창 */
+
+.form-group textarea {
+    min-height: 160px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+/* 유효성 검사 오류 테두리 */
+
+.form-group input[aria-invalid="true"],
+.form-group textarea[aria-invalid="true"] {
+    border-color: var(--color-error);
+}
+
+/* 오류 메시지 */
+
+.error-message {
+    font-size: var(--font-size-small);
+    font-weight: 500;
+    color: var(--color-error);
+}
+
+.error-message:empty {
+    display: none;
+}
+
+/* 제출 버튼 */
+
+#contact-form .btn {
+    width: 100%;
+    padding: var(--spacing-md);
+}
+
+#contact-form .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* 제출 결과 메시지 */
+
+#form-status {
+    text-align: center;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+}
+
+#form-status:empty {
+    display: none;
+}
+
+#form-status.success {
+    color: var(--color-success);
+}
+
+#form-status.error {
+    color: var(--color-error);
+}
+
+/* ==============================
+   15. Footer 영역
+============================== */
+
+footer {
+    padding: var(--spacing-xl) 0;
+    background-color: var(--color-bg-secondary);
+    border-top: 1px solid var(--color-border);
+    transition: background-color var(--transition);
+}
+
+.footer-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    text-align: center;
+}
+
+/* 저작권 문구 */
+
+.footer-content p {
+    font-size: var(--font-size-small);
+    color: var(--color-text-secondary);
+}
+
+/* GitHub 링크 */
+
+.footer-content a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--color-text);
+    transition: color var(--transition);
+}
+
+.footer-content a:hover {
+    color: var(--color-primary);
+}
+
+/* Footer 반응형 디자인 */
+
+@media (min-width: 768px) {
+    .footer-content {
+        flex-direction: row;
+        text-align: left;
+    }
+}
+
+/* ==============================
+   16. 맨 위로 이동 버튼
+============================== */
+
+#scroll-top {
+    position: fixed;
+    right: var(--spacing-lg);
+    bottom: var(--spacing-lg);
+    z-index: 999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+
+    background-color: var(--color-primary);
+    color: var(--color-button-text);
+    font-size: 1.5rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-md);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(16px);
+
+    transition:
+        opacity var(--transition),
+        visibility var(--transition),
+        transform var(--transition),
+        background-color var(--transition);
+}
+
+/* 맨 위로 이동 버튼 활성화 */
+
+#scroll-top.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+/* Hover 효과 */
+
+#scroll-top.visible:hover {
+    background-color: var(--color-primary-hover);
+    transform: translateY(-4px);
+}
+
+/* 데스크톱 버튼 위치 */
+
+@media (min-width: 1024px) {
+    #scroll-top {
+        right: var(--spacing-xl);
+        bottom: var(--spacing-xl);
+        width: 52px;
+        height: 52px;
+    }
+}
