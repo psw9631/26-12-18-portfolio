@@ -911,9 +911,6 @@ button:disabled {
     font-weight: 600;
 }
 
-#form-status:empty {
-    display: none;
-}
 
 #form-status.success {
     color: var(--color-success);

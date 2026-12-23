@@ -284,6 +284,10 @@ contactForm.addEventListener('submit', async (event) => {
     // 기본 폼 제출 동작 방지
     event.preventDefault();
 
+    if (submitButton.disabled) {
+        return;
+    }
+
     let isValid = true;
     let firstInvalidField = null;
 
@@ -380,6 +384,10 @@ const fetchRepositories = async () => {
 
         // JSON 데이터를 JavaScript 객체로 변환
         const repositories = await response.json();
+
+        if (!Array.isArray(repositories)) {
+            throw new Error('저장소 목록 형식이 올바르지 않습니다.');
+        }
 
         return repositories;
 
