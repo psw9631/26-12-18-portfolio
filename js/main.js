@@ -280,7 +280,7 @@ formFields.forEach((field) => {
    11. 문의 폼 제출 처리
 ============================== */
 
-contactForm.addEventListener('submit', (event) => {
+contactForm.addEventListener('submit', async (event) => {
     // 기본 폼 제출 동작 방지
     event.preventDefault();
 
@@ -311,17 +311,44 @@ contactForm.addEventListener('submit', (event) => {
         return;
     }
 
-    // 유효성 검사 성공
-    formStatus.textContent = '문의 폼 제출이 완료되었습니다. (테스트 모드)';
-    formStatus.classList.add('success');
+    const formData = new FormData(contactForm);
 
-    // 입력값 초기화
-    contactForm.reset();
-
-    // 입력 필드 상태 초기화
+    submitButton.disabled = true;
     formFields.forEach((field) => {
-        field.removeAttribute('aria-invalid');
+        field.readOnly = true;
     });
+    formStatus.textContent = '문의를 보내는 중입니다.';
+
+    try {
+        const response = await fetch('https://formspree.io/f/xqpbgbqq', {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json'
+            },
+            body: formData
+        });
+
+        if (!response.ok) {
+            throw new Error(`Formspree 요청 실패: ${response.status}`);
+        }
+
+        contactForm.reset();
+        formFields.forEach((field) => {
+            field.removeAttribute('aria-invalid');
+        });
+
+        formStatus.textContent = '문의가 전송되었습니다.';
+        formStatus.classList.add('success');
+    } catch (error) {
+        console.error(error);
+        formStatus.textContent = '문의를 보내지 못했습니다. 잠시 후 다시 시도해 주세요.';
+        formStatus.classList.add('error');
+    } finally {
+        formFields.forEach((field) => {
+            field.readOnly = false;
+        });
+        submitButton.disabled = false;
+    }
 });
 
 /* 제출 버튼 활성화 */
@@ -617,3 +644,41 @@ const loadProjects = async () => {
 
 // 프로젝트 불러오기 실행
 loadProjects();
+
+/* Hero 타자기 효과 */
+
+const heroIntro = document.querySelector('#hero-intro');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+const typeHeroIntro = () => {
+    if (!heroIntro || reducedMotion.matches) {
+        return;
+    }
+
+    const introText = heroIntro.textContent.trim();
+    const characters = Array.from(introText);
+    const typingText = document.createElement('span');
+    let characterIndex = 0;
+
+    typingText.setAttribute('aria-hidden', 'true');
+    typingText.classList.add('hero-typing');
+    heroIntro.setAttribute('aria-label', introText);
+    heroIntro.replaceChildren(typingText);
+
+    const typeNextCharacter = () => {
+        if (reducedMotion.matches || characterIndex === characters.length) {
+            heroIntro.textContent = introText;
+            heroIntro.removeAttribute('aria-label');
+            return;
+        }
+
+        typingText.textContent += characters[characterIndex];
+        characterIndex += 1;
+
+        window.setTimeout(typeNextCharacter, 65);
+    };
+
+    typeNextCharacter();
+};
+
+typeHeroIntro();

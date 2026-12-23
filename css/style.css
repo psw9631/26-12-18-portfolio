@@ -1302,3 +1302,22 @@ button:focus-visible {
         font-size: var(--font-size-base);
     }
 }
+
+/* Hero 타자기 커서 */
+
+.hero-typing::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 4px;
+    vertical-align: -0.12em;
+    background-color: var(--color-primary);
+    animation: hero-caret-blink 0.8s step-end infinite;
+}
+
+@keyframes hero-caret-blink {
+    50% {
+        opacity: 0;
+    }
+}
