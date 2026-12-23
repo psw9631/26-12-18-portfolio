@@ -475,8 +475,10 @@ const renderProjects = (repositories) => {
    16-1. 프로젝트 필터 상태 관리
 ============================== */
 
-let allRepositories = [];
-let selectedLanguage = '전체';
+const STATE = {
+    allRepositories: [],
+    selectedLanguage: '전체'
+};
 
 
 /* ==============================
@@ -485,13 +487,13 @@ let selectedLanguage = '전체';
 
 const filterProjects = (language) => {
     // 선택된 언어 상태 변경
-    selectedLanguage = language;
+    STATE.selectedLanguage = language;
 
     // 조건에 맞는 프로젝트 추출
-    const filteredRepositories = selectedLanguage === '전체'
-        ? allRepositories
-        : allRepositories.filter((repository) => {
-            return (repository.language ?? '미지정') === selectedLanguage;
+    const filteredRepositories = STATE.selectedLanguage === '전체'
+        ? STATE.allRepositories
+        : STATE.allRepositories.filter((repository) => {
+            return (repository.language ?? '미지정') === STATE.selectedLanguage;
         });
 
     // 필터링된 프로젝트 출력
@@ -501,7 +503,7 @@ const filterProjects = (language) => {
     const filterButtons = projectFilters.querySelectorAll('.filter-button');
 
     filterButtons.forEach((button) => {
-        const isActive = button.dataset.language === selectedLanguage;
+        const isActive = button.dataset.language === STATE.selectedLanguage;
 
         button.classList.toggle('active', isActive);
         button.setAttribute('aria-pressed', String(isActive));
@@ -535,7 +537,7 @@ const renderFilters = (repositories) => {
         button.dataset.language = language;
 
         // 초기 선택 상태 설정
-        const isActive = language === selectedLanguage;
+        const isActive = language === STATE.selectedLanguage;
 
         button.classList.toggle('active', isActive);
         button.setAttribute('aria-pressed', String(isActive));
@@ -638,16 +640,16 @@ const loadProjects = async () => {
     clearProjectStatus();
 
     // 전체 저장소 데이터 저장
-    allRepositories = repositories;
+    STATE.allRepositories = repositories;
 
     // 선택된 필터 초기화
-    selectedLanguage = '전체';
+    STATE.selectedLanguage = '전체';
 
     // 언어 필터 버튼 생성
-    renderFilters(allRepositories);
+    renderFilters(STATE.allRepositories);
 
     // 전체 프로젝트 카드 출력
-    renderProjects(allRepositories);
+    renderProjects(STATE.allRepositories);
 };
 
 // 프로젝트 불러오기 실행
