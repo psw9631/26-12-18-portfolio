@@ -7,7 +7,7 @@ const menuToggle = document.querySelector('#menu-toggle');
 const navMenu = document.querySelector('#nav-menu');
 const navLinks = document.querySelectorAll('#nav-menu a');
 const scrollTopButton = document.querySelector('#scroll-top');
-
+const themeToggle = document.querySelector('#theme-toggle');
 
 /* ==============================
    2. 햄버거 메뉴
@@ -120,3 +120,77 @@ const observeRevealElement = (element) => {
 };
 
 revealElements.forEach(observeRevealElement);
+
+/* ==============================
+   7. 다크 모드
+============================== */
+
+const THEME_STORAGE_KEY = 'portfolio-theme';
+
+const systemTheme = window.matchMedia(
+    '(prefers-color-scheme: dark)'
+);
+
+/* 저장된 테마 불러오기 */
+
+const getSavedTheme = () => {
+    try {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+            return savedTheme;
+        }
+    } catch (error) {
+        console.warn('저장된 테마를 불러올 수 없습니다.', error);
+    }
+
+    return null;
+};
+
+/* 테마 적용 */
+
+const applyTheme = (theme) => {
+    const isDark = theme === 'dark';
+
+    document.documentElement.setAttribute('data-theme', theme);
+
+    themeToggle.textContent = isDark ? '☀' : '☾';
+
+    themeToggle.setAttribute(
+        'aria-label',
+        isDark ? '라이트 모드 전환' : '다크 모드 전환'
+    );
+};
+
+/* 초기 테마 설정 */
+
+let selectedTheme = getSavedTheme();
+
+const initialTheme = selectedTheme ??
+    (systemTheme.matches ? 'dark' : 'light');
+
+applyTheme(initialTheme);
+
+/* 테마 전환 버튼 */
+
+themeToggle.addEventListener('click', () => {
+    const currentTheme = document.documentElement.dataset.theme;
+
+    selectedTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+    applyTheme(selectedTheme);
+
+    try {
+        localStorage.setItem(THEME_STORAGE_KEY, selectedTheme);
+    } catch (error) {
+        console.warn('테마 설정을 저장할 수 없습니다.', error);
+    }
+});
+
+/* 시스템 테마 변경 감지 */
+
+systemTheme.addEventListener('change', (event) => {
+    if (selectedTheme === null) {
+        applyTheme(event.matches ? 'dark' : 'light');
+    }
+});
