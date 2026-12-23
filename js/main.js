@@ -327,3 +327,135 @@ contactForm.addEventListener('submit', (event) => {
 /* 제출 버튼 활성화 */
 
 submitButton.disabled = false;
+
+/* ==============================
+   12. GitHub API 기본 설정
+============================== */
+
+const GITHUB_USERNAME = 'psw9631';
+
+const GITHUB_API_URL =
+    `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`;
+
+
+/* ==============================
+   13. GitHub 저장소 데이터 요청
+============================== */
+
+const fetchRepositories = async () => {
+    try {
+        const response = await fetch(GITHUB_API_URL);
+
+        // HTTP 응답 상태 확인
+        if (!response.ok) {
+            throw new Error(`HTTP 오류: ${response.status}`);
+        }
+
+        // JSON 데이터를 JavaScript 객체로 변환
+        const repositories = await response.json();
+
+        // 데이터 확인용 콘솔 출력
+        console.log('GitHub API 호출 성공');
+        console.log('저장소 개수:', repositories.length);
+
+        console.table(repositories, [
+            'name',
+            'description',
+            'language',
+            'html_url'
+        ]);
+
+        return repositories;
+
+    } catch (error) {
+        console.error('GitHub API 호출 실패:', error.message);
+
+        return null;
+    }
+};
+
+/* ==============================
+   14. 프로젝트 카드 DOM 요소 선택
+============================== */
+
+const projectList = document.querySelector('#project-list');
+const projectTemplate = document.querySelector('#project-template');
+
+
+/* ==============================
+   15. 프로젝트 카드 생성
+============================== */
+
+const createProjectCard = (repository) => {
+    // 저장소 데이터 구조분해 할당
+    const {
+        name,
+        description,
+        language,
+        html_url
+    } = repository;
+
+    // 프로젝트 카드 템플릿 복제
+    const card = projectTemplate.content
+        .querySelector('.project-card')
+        .cloneNode(true);
+
+    // 프로젝트 이름
+    card.querySelector('.project-name').textContent = name;
+
+    // 프로젝트 설명
+    card.querySelector('.project-description').textContent =
+        description ?? '등록된 설명이 없습니다.';
+
+    // 주요 사용 언어
+    card.querySelector('.project-language').textContent =
+        language ?? '미지정';
+
+    // GitHub 저장소 링크
+    const projectLink = card.querySelector('.project-link');
+
+    projectLink.href = html_url;
+
+    projectLink.setAttribute(
+        'aria-label',
+        `${name} GitHub 저장소 보기`
+    );
+
+    return card;
+};
+
+
+/* ==============================
+   16. 프로젝트 카드 렌더링
+============================== */
+
+const renderProjects = (repositories) => {
+    // 저장소 배열을 프로젝트 카드 배열로 변환
+    const projectCards = repositories.map(createProjectCard);
+
+    // 기존 목록을 새로운 카드로 교체
+    projectList.replaceChildren(...projectCards);
+
+    // 스크롤 등장 애니메이션 적용
+    projectCards.forEach(observeRevealElement);
+};
+
+
+/* ==============================
+   17. 프로젝트 데이터 불러오기
+============================== */
+
+const loadProjects = async () => {
+    const repositories = await fetchRepositories();
+
+    // 데이터 요청 실패 시 종료
+    if (repositories === null) {
+        return;
+    }
+
+    // 프로젝트 카드 출력
+    renderProjects(repositories);
+};
+
+// 프로젝트 불러오기 실행
+loadProjects();
