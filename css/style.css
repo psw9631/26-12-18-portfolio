@@ -1055,11 +1055,18 @@ footer {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .reveal-pending {
+        opacity: 0;
+    }
+
+    .reveal-pending:focus-within {
+        opacity: 1;
+    }
+
     .reveal {
         animation: fadeInUp 0.7s ease-out;
     }
 }
-
 
 /* ==============================
    18. 키보드 접근성

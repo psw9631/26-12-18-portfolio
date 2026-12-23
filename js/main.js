@@ -82,3 +82,41 @@ scrollTopButton.addEventListener('click', () => {
         behavior: 'auto'
     });
 });
+
+/* ==============================
+   6. 스크롤 등장 애니메이션
+============================== */
+
+const REVEAL_THRESHOLD = 0.2;
+
+/* 애니메이션 대상 선택 */
+
+const revealElements = document.querySelectorAll(
+    '.section h2, .about-content, .skill-card, .project-card, #contact-form'
+);
+
+/* Intersection Observer 생성 */
+
+const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+        if (entry.isIntersecting &&
+            entry.intersectionRatio >= REVEAL_THRESHOLD) {
+
+            entry.target.classList.remove('reveal-pending');
+            entry.target.classList.add('reveal');
+
+            observer.unobserve(entry.target);
+        }
+    });
+}, {
+    threshold: REVEAL_THRESHOLD
+});
+
+/* 애니메이션 대상 관찰 시작 */
+
+const observeRevealElement = (element) => {
+    element.classList.add('reveal-pending');
+    revealObserver.observe(element);
+};
+
+revealElements.forEach(observeRevealElement);
