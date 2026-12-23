@@ -2,9 +2,11 @@
    1. DOM 요소 선택
 ============================== */
 
+const header = document.querySelector('#header');
 const menuToggle = document.querySelector('#menu-toggle');
 const navMenu = document.querySelector('#nav-menu');
 const navLinks = document.querySelectorAll('#nav-menu a');
+const scrollTopButton = document.querySelector('#scroll-top');
 
 
 /* ==============================
@@ -38,5 +40,45 @@ navLinks.forEach((link) => {
         navMenu.classList.remove('active');
 
         updateMenuButton(false);
+    });
+});
+
+
+/* ==============================
+   4. 스크롤 이벤트
+============================== */
+
+const HEADER_SCROLL_THRESHOLD = 60;
+const SCROLL_TOP_THRESHOLD = 300;
+
+const updateScrollState = () => {
+    const scrollPosition = window.scrollY;
+
+    // 헤더 스타일 변경
+    header.classList.toggle(
+        'scrolled',
+        scrollPosition >= HEADER_SCROLL_THRESHOLD
+    );
+
+    // 맨 위로 이동 버튼 표시
+    scrollTopButton.classList.toggle(
+        'visible',
+        scrollPosition >= SCROLL_TOP_THRESHOLD
+    );
+};
+
+window.addEventListener('scroll', updateScrollState);
+
+updateScrollState();
+
+
+/* ==============================
+   5. 맨 위로 이동 버튼
+============================== */
+
+scrollTopButton.addEventListener('click', () => {
+    window.scrollTo({
+        top: 0,
+        behavior: 'auto'
     });
 });
