@@ -367,6 +367,7 @@ const fetchRepositories = async () => {
 ============================== */
 
 const projectList = document.querySelector('#project-list');
+const projectFilters = document.querySelector('#project-filters');
 const projectStatus = document.querySelector('#project-status');
 const projectTemplate = document.querySelector('#project-template');
 
@@ -419,6 +420,11 @@ const createProjectCard = (repository) => {
 ============================== */
 
 const renderProjects = (repositories) => {
+    // 기존 프로젝트 카드 관찰 종료
+    projectList.querySelectorAll('.project-card').forEach((card) => {
+        revealObserver.unobserve(card);
+    });
+
     // 저장소 배열을 프로젝트 카드 배열로 변환
     const projectCards = repositories.map(createProjectCard);
 
@@ -431,12 +437,92 @@ const renderProjects = (repositories) => {
 
 
 /* ==============================
+   16-1. 프로젝트 필터 상태 관리
+============================== */
+
+let allRepositories = [];
+let selectedLanguage = '전체';
+
+
+/* ==============================
+   16-2. 프로젝트 언어별 필터링
+============================== */
+
+const filterProjects = (language) => {
+    // 선택된 언어 상태 변경
+    selectedLanguage = language;
+
+    // 조건에 맞는 프로젝트 추출
+    const filteredRepositories = selectedLanguage === '전체'
+        ? allRepositories
+        : allRepositories.filter((repository) => {
+            return (repository.language ?? '미지정') === selectedLanguage;
+        });
+
+    // 필터링된 프로젝트 출력
+    renderProjects(filteredRepositories);
+
+    // 선택된 필터 버튼 스타일 변경
+    const filterButtons = projectFilters.querySelectorAll('.filter-button');
+
+    filterButtons.forEach((button) => {
+        const isActive = button.dataset.language === selectedLanguage;
+
+        button.classList.toggle('active', isActive);
+        button.setAttribute('aria-pressed', String(isActive));
+    });
+};
+
+
+/* ==============================
+   16-3. 언어 필터 버튼 자동 생성
+============================== */
+
+const renderFilters = (repositories) => {
+    // 기존 필터 버튼 초기화
+    projectFilters.replaceChildren();
+
+    // 저장소에서 주요 언어 추출
+    const languages = repositories.map((repository) => {
+        return repository.language ?? '미지정';
+    });
+
+    // 중복 언어 제거 및 전체 버튼 추가
+    const uniqueLanguages = ['전체', ...new Set(languages)];
+
+    // 언어별 필터 버튼 생성
+    uniqueLanguages.forEach((language) => {
+        const button = document.createElement('button');
+
+        button.type = 'button';
+        button.classList.add('filter-button');
+        button.textContent = language;
+        button.dataset.language = language;
+
+        // 초기 선택 상태 설정
+        const isActive = language === selectedLanguage;
+
+        button.classList.toggle('active', isActive);
+        button.setAttribute('aria-pressed', String(isActive));
+
+        // 필터 버튼 클릭 이벤트 등록
+        button.addEventListener('click', () => {
+            filterProjects(language);
+        });
+
+        // 필터 버튼 화면에 추가
+        projectFilters.append(button);
+    });
+};
+
+/* ==============================
    17. 프로젝트 상태 관리
 ============================== */
 
 /* 로딩 상태 */
 
 const showLoading = () => {
+    projectFilters.replaceChildren();
     projectList.replaceChildren();
 
     projectStatus.innerHTML = `
@@ -516,8 +602,17 @@ const loadProjects = async () => {
     // 로딩 메시지 제거
     clearProjectStatus();
 
-    // 프로젝트 카드 출력
-    renderProjects(repositories);
+    // 전체 저장소 데이터 저장
+    allRepositories = repositories;
+
+    // 선택된 필터 초기화
+    selectedLanguage = '전체';
+
+    // 언어 필터 버튼 생성
+    renderFilters(allRepositories);
+
+    // 전체 프로젝트 카드 출력
+    renderProjects(allRepositories);
 };
 
 // 프로젝트 불러오기 실행
