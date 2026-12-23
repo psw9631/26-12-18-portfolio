@@ -354,17 +354,6 @@ const fetchRepositories = async () => {
         // JSON 데이터를 JavaScript 객체로 변환
         const repositories = await response.json();
 
-        // 데이터 확인용 콘솔 출력
-        console.log('GitHub API 호출 성공');
-        console.log('저장소 개수:', repositories.length);
-
-        console.table(repositories, [
-            'name',
-            'description',
-            'language',
-            'html_url'
-        ]);
-
         return repositories;
 
     } catch (error) {
@@ -373,12 +362,12 @@ const fetchRepositories = async () => {
         return null;
     }
 };
-
 /* ==============================
    14. 프로젝트 카드 DOM 요소 선택
 ============================== */
 
 const projectList = document.querySelector('#project-list');
+const projectStatus = document.querySelector('#project-status');
 const projectTemplate = document.querySelector('#project-template');
 
 
@@ -442,16 +431,90 @@ const renderProjects = (repositories) => {
 
 
 /* ==============================
-   17. 프로젝트 데이터 불러오기
+   17. 프로젝트 상태 관리
+============================== */
+
+/* 로딩 상태 */
+
+const showLoading = () => {
+    projectList.replaceChildren();
+
+    projectStatus.innerHTML = `
+        <div class="loading-container">
+            <div class="loading-spinner" aria-hidden="true"></div>
+            <p>프로젝트를 불러오는 중입니다.</p>
+        </div>
+    `;
+};
+
+/* 빈 데이터 상태 */
+
+const showEmpty = () => {
+    projectList.replaceChildren();
+
+    projectStatus.innerHTML = `
+        <div class="empty-container">
+            <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+            <p>표시할 프로젝트가 없습니다.</p>
+        </div>
+    `;
+};
+
+/* 오류 상태 */
+
+const showError = () => {
+    projectList.replaceChildren();
+
+    projectStatus.innerHTML = `
+        <div class="error-container">
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            <p>프로젝트를 불러올 수 없습니다.</p>
+            <button type="button" class="retry-button">
+                <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                다시 시도
+            </button>
+        </div>
+    `;
+
+    // 재시도 버튼 선택
+    const retryButton = projectStatus.querySelector('.retry-button');
+
+    // 재시도 이벤트 등록
+    retryButton.addEventListener('click', loadProjects);
+};
+
+/* 상태 메시지 초기화 */
+
+const clearProjectStatus = () => {
+    projectStatus.replaceChildren();
+};
+
+
+/* ==============================
+   18. 프로젝트 데이터 불러오기
 ============================== */
 
 const loadProjects = async () => {
+    // 로딩 상태 표시
+    showLoading();
+
+    // GitHub API 데이터 요청
     const repositories = await fetchRepositories();
 
-    // 데이터 요청 실패 시 종료
+    // 데이터 요청 실패
     if (repositories === null) {
+        showError();
         return;
     }
+
+    // 빈 데이터 처리
+    if (repositories.length === 0) {
+        showEmpty();
+        return;
+    }
+
+    // 로딩 메시지 제거
+    clearProjectStatus();
 
     // 프로젝트 카드 출력
     renderProjects(repositories);
