@@ -194,3 +194,136 @@ systemTheme.addEventListener('change', (event) => {
         applyTheme(event.matches ? 'dark' : 'light');
     }
 });
+
+/* ==============================
+   8. 문의 폼 요소 선택
+============================== */
+
+const contactForm = document.querySelector('#contact-form');
+const formStatus = document.querySelector('#form-status');
+
+const submitButton = contactForm.querySelector(
+    'button[type="submit"]'
+);
+
+const formFields = contactForm.querySelectorAll(
+    'input, textarea'
+);
+
+/* 이메일 형식 정규표현식 */
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/* 필수 입력 오류 메시지 */
+
+const errorMessages = {
+    name: '이름을 입력해 주세요.',
+    email: '이메일을 입력해 주세요.',
+    message: '메시지를 입력해 주세요.'
+};
+
+/* ==============================
+   9. 입력값 유효성 검사
+============================== */
+
+const validateField = (field) => {
+    const { id, value } = field;
+    const trimmedValue = value.trim();
+
+    const errorElement = document.querySelector(
+        `#${id}-error`
+    );
+
+    let errorMessage = '';
+
+    // 필수 입력값 검사
+    if (trimmedValue === '') {
+        errorMessage = errorMessages[id];
+    }
+
+    // 이메일 형식 검사
+    else if (
+        id === 'email' &&
+        (!EMAIL_PATTERN.test(trimmedValue) || field.validity.typeMismatch)
+    ) {
+        errorMessage = '올바른 이메일 형식을 입력해 주세요.';
+    }
+
+    // 오류 메시지 출력
+    errorElement.textContent = errorMessage;
+
+    // 입력창 유효성 상태 변경
+    field.setAttribute(
+        'aria-invalid',
+        String(errorMessage !== '')
+    );
+
+    // 유효성 검사 결과 반환
+    return errorMessage === '';
+};
+
+/* ==============================
+   10. 실시간 입력값 검사
+============================== */
+
+formFields.forEach((field) => {
+    field.addEventListener('input', () => {
+        validateField(field);
+
+        // 기존 제출 결과 메시지 초기화
+        formStatus.textContent = '';
+        formStatus.classList.remove('success', 'error');
+    });
+});
+
+/* ==============================
+   11. 문의 폼 제출 처리
+============================== */
+
+contactForm.addEventListener('submit', (event) => {
+    // 기본 폼 제출 동작 방지
+    event.preventDefault();
+
+    let isValid = true;
+    let firstInvalidField = null;
+
+    // 전체 입력 필드 검사
+    formFields.forEach((field) => {
+        if (!validateField(field)) {
+            isValid = false;
+
+            if (firstInvalidField === null) {
+                firstInvalidField = field;
+            }
+        }
+    });
+
+    // 기존 상태 클래스 초기화
+    formStatus.classList.remove('success', 'error');
+
+    // 유효성 검사 실패
+    if (!isValid) {
+        formStatus.textContent = '입력 내용을 다시 확인해 주세요.';
+        formStatus.classList.add('error');
+
+        firstInvalidField.focus();
+
+        return;
+    }
+
+    // 유효성 검사 성공
+    formStatus.textContent = '문의 폼 제출이 완료되었습니다. (테스트 모드)';
+    formStatus.classList.add('success');
+
+    // 입력값 초기화
+    contactForm.reset();
+
+    // 입력 필드 상태 초기화
+    formFields.forEach((field) => {
+        field.removeAttribute('aria-invalid');
+    });
+});
+
+/* 제출 버튼 활성화 */
+
+submitButton.disabled = false;
